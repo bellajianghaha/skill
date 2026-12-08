@@ -18,8 +18,8 @@ export function DashboardPage(props: { data: MarketingData; onNavigate: (page: A
         <StatCard label="进行中合作" value={active.length} hint="未完成、未取消" icon="↗" />
         <StatCard label="待跟进提醒" value={dueCount} hint="按下次跟进日期统计" icon="◷" />
         <StatCard label="内容资产" value={data.contentAssets.length} hint="笔记、视频、图片与链接" icon="▧" />
-        <StatCard label="累计归因 GMV" value={formatMoney(attributedGmv)} hint="以人工或导入归因为准" icon="¥" />
-        <StatCard label="记录点击量" value={formatNumber(clicks)} hint="来自手动录入的效果快照" icon="⌁" />
+        <StatCard label="累计归因 GMV" value={data.attributionRecords.length ? formatMoney(attributedGmv) : "暂无数据"} hint="以人工或导入归因为准" icon="¥" />
+        <StatCard label="记录点击量" value={data.performanceSnapshots.length ? formatNumber(clicks) : "暂无数据"} hint="来自手动录入的效果快照" icon="⌁" />
       </div>
       <div className="dashboard-grid">
         <Panel title="最近合作" description="最近更新的达人 × 产品合作记录" actions={<button className="text-button" onClick={() => props.onNavigate("collaborations")}>查看全部 →</button>}>
