@@ -511,13 +511,13 @@ function creatorGreeting(username: string): string {
 }
 
 function requiredVideosForTask(task: Task, requirements: CreatorFilmingRequirements): number {
-  const requirementText = [requirements.videoCount, ...(requirements.requirements || [])].filter(Boolean).join("\\n");
-  const explicitMatch = requirementText.match(/(\\d+)\\s*(?:条视频|videos?)/i);
+  const requirementText = [requirements.videoCount, ...(requirements.requirements || [])].filter(Boolean).join("\n");
+  const explicitMatch = requirementText.match(/(\d+)\s*(?:条视频|videos?)/i);
   if (explicitMatch) {
     const count = Number.parseInt(explicitMatch[1], 10);
     if (Number.isSafeInteger(count) && count > 0) return count;
   }
-  const progressMatch = String(task.videoProgress || "").match(/^\\s*\\d+\\s*(?:of|\\/)\\s*(\\d+)\\s*$/i);
+  const progressMatch = String(task.videoProgress || "").match(/^\s*\d+\s*(?:of|\/)\s*(\d+)\s*$/i);
   if (progressMatch) {
     const count = Number.parseInt(progressMatch[1], 10);
     if (Number.isSafeInteger(count) && count > 0) return count;
