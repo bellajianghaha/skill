@@ -91,10 +91,10 @@ describe("INBIKE data store", () => {
     }] };
     expect(importMarketingCsv(exportMarketingCsv(input))).toEqual(input);
   });
-  it("exposes one repository boundary that can be replaced by a cloud adapter later", () => {
+  it("exposes an asynchronous repository boundary that can be replaced by a cloud adapter later", async () => {
     const repository = createMarketingRepository(memoryStorage());
-    repository.save(EMPTY_MARKETING_DATA);
-    expect(repository.load()).toEqual(EMPTY_MARKETING_DATA);
+    await repository.save(EMPTY_MARKETING_DATA);
+    expect(await repository.load()).toEqual(EMPTY_MARKETING_DATA);
     expect(repository.importCsv(repository.exportCsv(EMPTY_MARKETING_DATA))).toEqual(EMPTY_MARKETING_DATA);
   });
   it("preserves corrupt current data before explicitly initializing a fresh workspace", () => {
