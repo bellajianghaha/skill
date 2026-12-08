@@ -2,8 +2,8 @@ import { defaultCreatorFilmingRequirements, type CreatorFilmingRequirements } fr
 import type { CreatorRow, Campaign, Store } from './types';
 
 export const CAMPAIGNS_STORAGE_KEY = 'tiktok-creator-sop-tool.campaigns.v1';
-export const DEFAULT_STORE_ID = 'default-store';
-export const DEFAULT_STORE_NAME = '默认店铺';
+export const DEFAULT_STORE_ID = 'inbike';
+export const DEFAULT_STORE_NAME = 'INBIKE';
 export const ALL_STORES = 'ALL_STORES';
 
 export function storeIdFromName(name: string): string {
@@ -25,31 +25,7 @@ export function normalizeStore(input: { storeId?: string; storeName?: string }):
 }
 
 
-const PRESET_REQUIREMENTS: Record<string, Partial<Campaign>> = {
-  宠物蒸汽梳毛器: {
-    sellingPoints: '蒸汽软化浮毛，梳毛同时收集毛发，日常护理场景自然。',
-    requirements: ['每位达人 2 条视频', '每条视频 60 秒以上', '必须 tag 品牌账号', '必须挂 TikTok Shop 产品链接'],
-    keyContentPoints: ['展示开雾', '展示梳毛过程', '展示收集毛发', '展示清理过程'],
-    videoLength: '每条视频 60 秒以上',
-    videoCount: '每位达人 2 条视频',
-    tagRequirement: '必须 tag 品牌账号；必须挂 TikTok Shop 产品链接',
-  },
-  逗猫棒: {
-    sellingPoints: '弹性互动强，铃铛和羽毛/尾巴细节适合展示猫咪真实反应。',
-    requirements: ['每位达人 2 条视频', '必须挂 TikTok Shop 产品链接'],
-    keyContentPoints: ['展示猫咪真实互动', '展示逗猫棒弹性', '展示铃铛细节', '展示羽毛/尾巴细节'],
-    videoCount: '每位达人 2 条视频',
-    tagRequirement: '必须挂 TikTok Shop 产品链接',
-  },
-  宠物清洁手套: {
-    sellingPoints: '适合外出回家、饭后、日常清洁等前后对比场景。',
-    requirements: ['每位达人 2 条视频', '每条视频 40 秒以上', '必须挂 TikTok Shop 产品链接'],
-    keyContentPoints: ['展示清洁前后对比', '展示手套使用方式', '展示真实宠物护理场景'],
-    videoLength: '每条视频 40 秒以上',
-    videoCount: '每位达人 2 条视频',
-    tagRequirement: '必须挂 TikTok Shop 产品链接',
-  },
-};
+const PRESET_REQUIREMENTS: Record<string, Partial<Campaign>> = {};
 
 function storage(): Storage | null {
   if (typeof window === 'undefined') return null;
@@ -83,10 +59,10 @@ export function createCampaignFromName(name: string, fallback: CreatorFilmingReq
     avoidShots: preset.avoidShots ?? '',
     videoCount: preset.videoCount ?? fallback.videoCount ?? String((preset.requirements ?? fallback.requirements).join('\n').match(/(\d+)\s*条视频/)?.[1] ?? '2'),
     videoLength: preset.videoLength ?? fallback.videoLength ?? ((preset.requirements ?? fallback.requirements).find((item) => item.includes('秒')) ?? ''),
-    tagRequirement: preset.tagRequirement ?? fallback.productLinkRequirement ?? '必须挂 TikTok Shop 产品链接',
+    tagRequirement: preset.tagRequirement ?? fallback.productLinkRequirement ?? '按合作平台与双方约定执行商品关联（如适用）',
     productLink: preset.productLink ?? '',
     referenceLinks: preset.referenceLinks ?? fallback.referenceLinks ?? [],
-    defaultMessageSetting: preset.defaultMessageSetting ?? '使用当前产品项目的拍摄要求、产品链接和参考视频生成英文达人话术。',
+    defaultMessageSetting: preset.defaultMessageSetting ?? '根据当前产品资料、内容平台和合作约定生成达人沟通内容。',
     notes: preset.notes ?? '',
   };
 }
@@ -137,7 +113,6 @@ export function mergeDetectedCampaigns(saved: Campaign[], rows: CreatorRow[], fa
     const key = campaignIdentity(storeId, campaignIdFromName(productName));
     if (!byIdentity.has(key)) byIdentity.set(key, createCampaignFromName(productName, fallback, storeName, storeId));
   });
-  if (byIdentity.size === 0) byIdentity.set(campaignIdentity(DEFAULT_STORE_ID, campaignIdFromName(fallback.productName)), createCampaignFromName(fallback.productName, fallback));
   return Array.from(byIdentity.values());
 }
 
