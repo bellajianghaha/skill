@@ -59,6 +59,7 @@ export function Field(props: {
   placeholder?: string;
   required?: boolean;
   min?: string;
+  max?: string;
   step?: string;
   disabled?: boolean;
 }) {
