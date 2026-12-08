@@ -26,6 +26,7 @@ export function CreatorsPage(props: {
     return matchesSearch && matchesPlatform;
   }), [props.data, search, platformFilter]);
 
+  const accountPlatformOptions = draft.platform === "tiktok" ? [...SOCIAL_PLATFORM_OPTIONS, { value: "tiktok", label: "TikTok（历史数据）" }] : [...SOCIAL_PLATFORM_OPTIONS];
   function set<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
@@ -97,7 +98,7 @@ export function CreatorsPage(props: {
         <Panel title={editingId ? "编辑达人" : "新增达人"} description="同一平台的账号或主页链接重复时会提醒，避免重复建档。">
           <form className="form-grid" onSubmit={submit}>
             <Field label="达人名称" value={draft.displayName} onChange={(value) => set("displayName", value)} placeholder="例如：骑行日常小A" required />
-            <SelectField label="平台" value={draft.platform} onChange={(value) => set("platform", value as SocialPlatform)} options={[...SOCIAL_PLATFORM_OPTIONS]} />
+            <SelectField label="平台" value={draft.platform} onChange={(value) => set("platform", value as SocialPlatform)} options={accountPlatformOptions} />
             <Field label="达人账号" value={draft.handle} onChange={(value) => set("handle", value)} placeholder="例如：@bella_rides" required />
             <Field label="主页链接" value={draft.profileUrl} onChange={(value) => set("profileUrl", value)} placeholder="https://..." />
             <Field label="粉丝数" value={draft.followerCount} onChange={(value) => set("followerCount", value)} type="number" min="0" placeholder="未知可留空" />
@@ -112,7 +113,7 @@ export function CreatorsPage(props: {
         </Panel>
       </div>
       <Panel title="达人列表" description={"当前显示 " + filtered.length + " / " + props.data.creators.length + " 位达人"}>
-        <div className="toolbar"><Field label="搜索达人" value={search} onChange={setSearch} placeholder="搜索名称、账号或主页链接" /><SelectField label="平台筛选" value={platformFilter} onChange={setPlatformFilter} options={[{ value: "all", label: "全部平台" }, ...SOCIAL_PLATFORM_OPTIONS]} /></div>
+        <div className="toolbar"><Field label="搜索达人" value={search} onChange={setSearch} placeholder="搜索名称、账号或主页链接" /><SelectField label="平台筛选" value={platformFilter} onChange={setPlatformFilter} options={[{ value: "all", label: "全部平台" }, ...SOCIAL_PLATFORM_OPTIONS, { value: "tiktok", label: "TikTok（历史数据）" }]} /></div>
         {filtered.length ? <TableFrame><thead><tr><th>达人</th><th>平台账号</th><th>粉丝数</th><th>合作数</th><th>备注</th><th>操作</th></tr></thead><tbody>{filtered.map((creator) => {
           const accounts = props.data.creatorAccounts.filter((item) => item.creatorId === creator.id);
           const collaborations = props.data.collaborations.filter((item) => item.creatorId === creator.id).length;
