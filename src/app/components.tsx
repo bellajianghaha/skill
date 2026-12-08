@@ -73,6 +73,7 @@ export function Field(props: {
         required={props.required}
         min={props.min}
         step={props.step}
+        max={props.max}
         disabled={props.disabled}
       />
     </label>
