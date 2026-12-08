@@ -1,7 +1,7 @@
 import { arrivalDateDeltaDays, isDeliveredLogisticsStatus, isInTransitLogisticsStatus, normalizeVideoProgress, parseRequiredVideos } from './sopRules';
 import type { Channel, CommunicationAction, FollowUpHistoryEntry, GeneratedMessage, Task, UrgencyLevel } from './types';
 
-export const CHANNELS: Channel[] = ['TikTok DM', 'TikTok Shop Affiliate Message', 'Email', 'WhatsApp'];
+export const CHANNELS: Channel[] = ['小红书私信', '抖音私信', '微信', '邮件'];
 
 export type CreatorFilmingRequirements = {
   productName: string;
@@ -27,27 +27,16 @@ export type CreatorReplyPersonalization = {
 };
 
 export const defaultCreatorFilmingRequirements: CreatorFilmingRequirements = {
-  productName: '蒸汽梳毛器',
-  requiredScenes: '展示雾化功能；展示梳下来的浮毛；展示宠物真实反应；展示自然的日常宠物护理场景；展示清理过程',
-  sellingPoints: '蒸汽软化浮毛，梳毛同时收集毛发，适合日常宠物护理场景。',
-  videoLength: '每条视频 60 秒以上',
-  videoCount: '每位达人 2 条视频',
+  productName: '',
+  requiredScenes: '展示产品真实使用过程、具体使用场景和实际体验。',
+  sellingPoints: '',
+  videoLength: '',
+  videoCount: '',
   avoidShots: '',
-  productLinkRequirement: '必须挂 TikTok Shop 产品链接，并按 campaign 要求 tag 品牌账号。',
+  productLinkRequirement: '如合作平台支持商品关联，按双方确认的合作要求执行。',
   referenceVideoLinks: '',
-  requirements: [
-    '每位达人 2 条视频',
-    '每条视频 60 秒以上',
-    '必须 tag 品牌账号',
-    '必须挂 TikTok Shop 产品链接',
-  ],
-  keyContentPoints: [
-    '展示雾化功能',
-    '展示梳下来的浮毛',
-    '展示宠物真实反应',
-    '展示自然的日常宠物护理场景',
-    '展示清理过程',
-  ],
+  requirements: [],
+  keyContentPoints: [],
   referenceLinks: [],
 };
 
