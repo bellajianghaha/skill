@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/inbike-foundation
+      - feat/inbike-marketing-workspace
   pull_request:
     branches:
       - main
