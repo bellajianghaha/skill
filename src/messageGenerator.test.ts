@@ -40,8 +40,11 @@ function task(overrides: Partial<Task> = {}): Task {
 }
 
 function requirements(overrides: Partial<CreatorFilmingRequirements> = {}): CreatorFilmingRequirements {
+  const defaultVideoCount = overrides.videoCount ?? (overrides.requirements ? '' : '每位达人 2 条视频');
   return {
     ...defaultCreatorFilmingRequirements,
+    videoCount: defaultVideoCount,
+    requirements: overrides.requirements ?? (defaultVideoCount ? [defaultVideoCount] : []),
     ...overrides,
   };
 }
