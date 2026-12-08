@@ -4,9 +4,9 @@ import { ActionButton, EmptyState, Field, PageHeader, Panel, SelectField, TableF
 import { COMMERCE_PLATFORM_OPTIONS, formatDate, formatMoney, formatNumber, makeEntity, nullableInteger, nullableNumber, PLATFORM_LABELS, SOCIAL_PLATFORM_OPTIONS } from "../types";
 
 type SnapshotDraft = { collaborationId: string; platform: SocialPlatform; capturedAt: string; impressions: string; engagements: string; clicks: string; orders: string; gmv: string; refunds: string; spend: string };
-type AttributionDraft = { collaborationId: string; sourcePlatform: SocialPlatform; commercePlatform: CommercePlatform; attributionMethod: AttributionRecord["attributionMethod"]; attributedAt: string; orderCount: string; gmv: string; refundAmount: string; confidence: string; evidenceNote: string };
+type AttributionDraft = { collaborationId: string; sourcePlatform: SocialPlatform; commercePlatform: CommercePlatform; attributionMethod: AttributionRecord["attributionMethod"]; attributedAt: string; externalOrderRef: string; orderCount: string; gmv: string; refundAmount: string; confidence: string; evidenceNote: string };
 const blankSnapshot: SnapshotDraft = { collaborationId: "", platform: "xiaohongshu", capturedAt: new Date().toISOString().slice(0, 10), impressions: "", engagements: "", clicks: "", orders: "", gmv: "", refunds: "", spend: "" };
-const blankAttribution: AttributionDraft = { collaborationId: "", sourcePlatform: "xiaohongshu", commercePlatform: "taobao", attributionMethod: "manual", attributedAt: new Date().toISOString().slice(0, 10), orderCount: "", gmv: "", refundAmount: "", confidence: "", evidenceNote: "" };
+const blankAttribution: AttributionDraft = { collaborationId: "", sourcePlatform: "xiaohongshu", commercePlatform: "taobao", attributionMethod: "manual", attributedAt: new Date().toISOString().slice(0, 10), externalOrderRef: "", orderCount: "", gmv: "", refundAmount: "", confidence: "", evidenceNote: "" };
 
 export function PerformancePage(props: { data: MarketingData; onSaveSnapshot: (item: PerformanceSnapshot) => void; onSaveAttribution: (item: AttributionRecord) => void }) {
   const [snapshot, setSnapshot] = useState<SnapshotDraft>(blankSnapshot);
@@ -37,7 +37,7 @@ export function PerformancePage(props: { data: MarketingData; onSaveSnapshot: (i
     props.onSaveAttribution(makeEntity("attribution", {
       collaborationId: attribution.collaborationId, sourcePlatform: attribution.sourcePlatform,
       commercePlatform: attribution.commercePlatform, attributionMethod: attribution.attributionMethod,
-      externalOrderRef: null,
+      externalOrderRef: attribution.externalOrderRef.trim() || null,
       attributedAt: attribution.attributedAt ? new Date(attribution.attributedAt + "T12:00:00").toISOString() : null,
       orderCount: nullableInteger(attribution.orderCount), gmv: nullableNumber(attribution.gmv),
       refundAmount: nullableNumber(attribution.refundAmount), confidence: nullableNumber(attribution.confidence),
