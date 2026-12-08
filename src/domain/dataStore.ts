@@ -24,10 +24,10 @@ export interface LegacyStorageBackup {
   legacy: Record<string, string>;
 }
 export interface MarketingRepository {
-  load(): MarketingData;
-  save(data: MarketingData): void;
+  load(): Promise<MarketingData>;
+  save(data: MarketingData): Promise<void>;
   backup(data: MarketingData): string;
-  restore(input: string): MarketingData;
+  restore(input: string): Promise<MarketingData>;
   exportCsv(data: MarketingData): string;
   importCsv(input: string): MarketingData;
 }
@@ -216,10 +216,10 @@ export function exportMarketingCsv(data: MarketingData): string {
 }
 export function createMarketingRepository(storage = browserStorage()): MarketingRepository {
   return {
-    load: () => loadMarketingData(storage),
-    save: (data) => saveMarketingData(data, storage),
+    load: async () => loadMarketingData(storage),
+    save: async (data) => saveMarketingData(data, storage),
     backup: (data) => serializeBackup(data),
-    restore: (input) => restoreMarketingBackup(input, storage),
+    restore: async (input) => restoreMarketingBackup(input, storage),
     exportCsv: (data) => exportMarketingCsv(data),
     importCsv: (input) => importMarketingCsv(input),
   };
