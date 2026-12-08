@@ -75,6 +75,41 @@ export function backupLegacyStorage(storage: StorageAdapter = window.localStorag
   return JSON.stringify({ format: "inbike-legacy-preservation", exportedAt: new Date().toISOString(), legacy }, null, 2);
 }
 
+
+function parseCsvRows(input: string): string[][] {
+  const source = input.replace(/^\\ufeff/, "");
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false;
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    if (quoted && char === '"' && source[i + 1] === '"') { cell += '"'; i += 1; }
+    else if (char === '"') quoted = !quoted;
+    else if (char === "," && !quoted) { row.push(cell); cell = ""; }
+    else if ((char === "\\n" || char === "\\r") && !quoted) {
+      if (char === "\\r" && source[i + 1] === "\\n") i += 1;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += char;
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+export function importMarketingCsv(input: string): MarketingData {
+  const rows = parseCsvRows(input);
+  const header = rows.shift();
+  if (!header || header.join("|") !== "collection|id|record_json") throw new Error("CSV 表头不匹配，请使用 INBIKE 导出的 CSV 模板");
+  const data: MarketingData = { ...EMPTY_MARKETING_DATA };
+  for (const row of rows) {
+    if (!row.length || !row[0]) continue;
+    const [collection, id, json] = row;
+    if (!(collection in data)) throw new Error(`未知数据集合：${collection}`);
+    const record: unknown = JSON.parse(json);
+    if (!record || typeof record !== "object" || (record as {id?: unknown}).id !== id) throw new Error("CSV 记录 ID 与内容不匹配");
+    (data[collection as keyof MarketingData] as unknown[]).push(record);
+  }
+  return data;
+}
+
 export function downloadJsonBackup(data: MarketingData): void {
   if (typeof document === "undefined") return;
   const blob = new Blob([serializeBackup(data)], { type: "application/json;charset=utf-8" });
