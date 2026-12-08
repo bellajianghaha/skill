@@ -4,7 +4,7 @@ import { ActionButton, EmptyState, Field, PageHeader, Panel, SelectField, TableF
 import { formatMoney, formatNumber, makeEntity, nullableInteger, nullableNumber, patchEntity } from "../types";
 
 type Draft = { name: string; sku: string; series: string; sellingPrice: string; cost: string; inventory: string; sellingPoints: string; status: string };
-const blank: Draft = { name: "", sku: "", series: "", sellingPrice: "", cost: "", inventory: "", sellingPoints: "", status: "active" };
+const blank: Draft = { name: "", sku: "", series: "", sellingPrice: "", cost: "", inventory: "", sellingPoints: "", status: "unknown" };
 
 export function ProductsPage(props: { data: MarketingData; onSave: (product: Product) => void; onDelete: (productId: string) => void }) {
   const [draft, setDraft] = useState<Draft>(blank);
