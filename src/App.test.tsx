@@ -44,7 +44,7 @@ describe("INBIKE AI MARKETING workspace", () => {
     const user = userEvent.setup();
     render(<App />);
     await navigate(user, /达人资源库/);
-    await user.type(screen.getByLabelText("达人名称"), "骑行日常小A");
+    await user.type(screen.getByLabelText(/达人名称/), "骑行日常小A");
     await user.selectOptions(screen.getByLabelText("平台"), "xiaohongshu");
     await user.type(screen.getByLabelText("达人账号"), "bella_rides");
     await user.type(screen.getByLabelText("粉丝数"), "12000");
@@ -64,7 +64,7 @@ describe("INBIKE AI MARKETING workspace", () => {
     const user = userEvent.setup();
     render(<App />);
     await navigate(user, /产品资料库/);
-    await user.type(screen.getByLabelText("产品名称"), "初涧");
+    await user.type(screen.getByLabelText(/产品名称/), "初涧");
     await user.type(screen.getByLabelText("实际售价（元）"), "299");
     await user.click(screen.getByRole("button", { name: "添加产品" }));
 
