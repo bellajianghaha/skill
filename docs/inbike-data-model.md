@@ -1,33 +1,50 @@
 # INBIKE AI MARKETING — Foundation data model
 
-Schema version: 1. This document defines the target domain boundary; it does not migrate or rewrite legacy browser data.
+Schema version: 1. This is the canonical business data model used by the local workspace. It is not a migration of the old TikTok app's localStorage records.
 
 ## Canonical entities
 
-- Creator: a person-level record (id, displayName, realName?, notes?, tags?, createdAt, updatedAt).
-- CreatorAccount: one platform identity belonging to a Creator (id, creatorId, platform, handle, profileUrl?, followerCount?, verifiedAt?). Platforms: `xiaohongshu`, `douyin`. Legacy TikTok identities must remain `tiktok` and must never be inferred as either Chinese platform.
-- Product: brand product master data (id, name, sku?, series?, sellingPrice?, cost?, inventory?, sellingPoints?, status?). Monetary and inventory values are nullable; unknown is null, never zero.
-- Collaboration: creator-product collaboration (id, creatorId, productId, platform, commercePlatform?, collaborationType, status, agreedAt?, completedAt?, budget?, commissionRate?, notes?). Commerce platforms: `taobao`, `douyin_mall`. Collaboration types: `product_exchange`, `commission`, `paid`, `hybrid`.
-- FollowUpActivity: immutable interaction log (id, collaborationId, occurredAt, channel?, activityType, content?, outcome?, nextFollowUpAt?).
-- SampleShipment: sample logistics record (id, collaborationId, carrier?, trackingNumber?, shippedAt?, deliveredAt?, status, cost?).
-- ContentAsset: submitted/collected material (id, collaborationId, platform, assetType, url?, storageKey?, publishedAt?, authorizationStatus?, authorizedUsage?, expiresAt?).
-- PerformanceSnapshot: point-in-time metrics (id, collaborationId, platform, capturedAt, impressions?, engagements?, clicks?, orders?, gmv?, refunds?, spend?). Missing metrics remain null.
-- AttributionRecord: attributed outcome with provenance (id, collaborationId, sourcePlatform, commercePlatform, attributionMethod, externalOrderRef?, attributedAt?, orderCount?, gmv?, refundAmount?, confidence?, evidenceNote?). Attribution method must record manual/imported/platform-reported; do not imply unavailable platform auto-tracking.
+- `Creator`: person-level record; one person may own multiple social accounts.
+- `CreatorAccount`: a platform identity belonging to a Creator. Active entry supports `xiaohongshu` and `douyin`; `tiktok` remains a historical value only.
+- `Product`: INBIKE product master data. Selling price, cost and inventory are optional / nullable. Unknown is `null`, never zero.
+- `Collaboration`: creator-product relationship, content platform, optional commerce platform, collaboration type, status, budget and commission.
+- `FollowUpActivity`: append-only communication log with channel, activity type, content, outcome and next follow-up date.
+- `SampleShipment`: logistics, tracking number, shipped / delivered dates, status and cost.
+- `ContentAsset`: note, video, image or link; publication platform, URL, authorization status, usage scope and expiry.
+- `PerformanceSnapshot`: time-stamped platform metrics: impressions, engagements, clicks, orders, GMV, refunds and spend.
+- `AttributionRecord`: source social platform, commerce platform, attribution method, order count, GMV, refund amount, confidence and evidence note.
 
-## Persistence and migration contract
+Every entity inherits `id`, `createdAt`, `updatedAt`, and optional future `workspaceId` / `createdBy` ownership fields.
 
-The intended store envelope is `{ schemaVersion, exportedAt, appId, data }`. Every entity has a stable string id, timestamps and optional future `workspaceId` / `createdBy` ownership fields. A future cloud repository can implement the same repository interface without changing domain records.
+## Platform enums
 
-Migration must be explicit and staged:
-1. Read legacy storage keys without modifying them.
-2. Export a byte-for-byte JSON backup of all recognized legacy keys.
-3. Classify each source record by its source platform. Existing TikTok records remain `tiktok` legacy records; they are not silently converted to Xiaohongshu or Douyin.
-4. If a record cannot be classified, preserve it in a legacy/quarantine collection with its original payload and migration warning.
-5. Preview counts and warnings; require user confirmation before writing migrated data.
-6. Keep the backup and migration report after success. Never clear legacy keys automatically.
+- Social / content platform: `xiaohongshu`, `douyin`, `tiktok` (legacy only).
+- Commerce platform: `taobao`, `douyin_mall`.
+- Collaboration type: `product_exchange`, `commission`, `paid`, `hybrid`.
+- Attribution method: `manual`, `imported`, `platform_reported`.
 
-JSON backup/restore must validate the envelope and schema version before replacing data. CSV import/export is for tabular interchange and must document lossy fields; JSON is the complete backup format.
+The app must not infer source-platform attribution from a sales platform or map TikTok records to Xiaohongshu / Douyin.
 
-## Existing implementation compatibility notes
+## Persistence and migration
 
-The current app stores creator rows under `tiktok-creator-sop-tool.creatorRows.v1` and campaigns under `tiktok-creator-sop-tool.campaigns.v1`. Existing records include TikTok-specific channels, English statuses, store/campaign concepts and product-link requirements. They cannot safely be mapped wholesale into the new model. Preserve the old keys and workflows until an explicit migration UI and compatibility tests exist.
+- Local storage adapter currently uses `inbike-ai-marketing.data`.
+- Repository boundary: `createMarketingRepository()`. Future cloud storage should implement the same domain-facing repository contract.
+- Backup envelope includes `format`, `appId`, `schemaVersion`, `exportedAt`, and all nine data collections.
+- Explicit migration registry upgrades schema N to N+1. A missing migration or newer schema is rejected with an error.
+- JSON backup / restore validates the envelope and record IDs. Existing data is preserved under a pre-restore key before replacement.
+- CSV is a lossless collection interchange format; JSON remains the recommended full backup.
+
+## Legacy TikTok preservation
+
+The old app stores creator rows and campaigns under `tiktok-creator-sop-tool.*` and filming requirements under `tiktokCreatorSop.*`.
+
+Migration contract:
+1. Read old keys without changing them.
+2. Export raw key/value content byte-for-byte.
+3. Classify source records and keep TikTok platform identity explicit.
+4. Do not map TikTok accounts to Xiaohongshu or Douyin.
+5. Unknown or ambiguous records stay in a legacy quarantine / manual review flow.
+6. Require preview and explicit user confirmation before any future migration write.
+7. Keep the original backup and migration report after success.
+
+The current release provides old-key backup and a preservation report; automatic field-level migration is intentionally not implemented yet.
