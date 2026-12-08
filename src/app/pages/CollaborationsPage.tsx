@@ -3,8 +3,8 @@ import type { Collaboration, CollaborationType, CommercePlatform, MarketingData,
 import { ActionButton, EmptyState, Field, PageHeader, Panel, SelectField, TableFrame, Tag, TextAreaField } from "../components";
 import { COLLABORATION_TYPE_OPTIONS, COMMERCE_PLATFORM_OPTIONS, formatDate, formatMoney, makeEntity, nullableNumber, patchEntity, PLATFORM_LABELS, SOCIAL_PLATFORM_OPTIONS } from "../types";
 
-type Draft = { creatorId: string; productId: string; platform: SocialPlatform; commercePlatform: string; collaborationType: CollaborationType; status: string; budget: string; commissionRate: string; notes: string };
-const blank: Draft = { creatorId: "", productId: "", platform: "xiaohongshu", commercePlatform: "", collaborationType: "product_exchange", status: "待建联", budget: "", commissionRate: "", notes: "" };
+type Draft = { creatorId: string; productId: string; platform: SocialPlatform; commercePlatform: string; collaborationType: string; status: string; budget: string; commissionRate: string; notes: string };
+const blank: Draft = { creatorId: "", productId: "", platform: "xiaohongshu", commercePlatform: "", collaborationType: "", status: "待建联", budget: "", commissionRate: "", notes: "" };
 const STATUS_OPTIONS = ["待建联", "已建联", "沟通中", "待寄样", "已寄样", "已签收", "内容制作中", "待发布", "已发布", "已完成", "合作失败", "已取消"].map((value) => ({ value, label: value }));
 
 export function CollaborationsPage(props: { data: MarketingData; onSave: (item: Collaboration) => void; onDelete: (id: string) => void }) {
@@ -20,11 +20,11 @@ export function CollaborationsPage(props: { data: MarketingData; onSave: (item: 
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!draft.creatorId || !draft.productId) { setNotice("请先选择达人和产品。"); return; }
+    if (!draft.creatorId || !draft.productId || !draft.collaborationType) { setNotice("请先选择达人、产品和合作方式。"); return; }
     const values = {
       creatorId: draft.creatorId, productId: draft.productId, platform: draft.platform,
       commercePlatform: (draft.commercePlatform || null) as CommercePlatform | null,
-      collaborationType: draft.collaborationType, status: draft.status,
+      collaborationType: draft.collaborationType as CollaborationType, status: draft.status,
       budget: nullableNumber(draft.budget), commissionRate: nullableNumber(draft.commissionRate),
       notes: draft.notes.trim() || null,
     };
@@ -44,7 +44,7 @@ export function CollaborationsPage(props: { data: MarketingData; onSave: (item: 
             <SelectField label="合作产品" value={draft.productId} onChange={(value) => set("productId", value)} placeholder="选择产品" options={props.data.products.map((item) => ({ value: item.id, label: item.name }))} required />
             <SelectField label="内容发布平台" value={draft.platform} onChange={(value) => set("platform", value as SocialPlatform)} options={[...SOCIAL_PLATFORM_OPTIONS]} />
             <SelectField label="成交平台（选填）" value={draft.commercePlatform} onChange={(value) => set("commercePlatform", value)} placeholder="暂不确定" options={[...COMMERCE_PLATFORM_OPTIONS]} />
-            <SelectField label="合作方式" value={draft.collaborationType} onChange={(value) => set("collaborationType", value as CollaborationType)} options={[...COLLABORATION_TYPE_OPTIONS]} />
+            <SelectField label="合作方式" value={draft.collaborationType} onChange={(value) => set("collaborationType", value)} placeholder="选择合作方式" options={[...COLLABORATION_TYPE_OPTIONS]} required />
             <SelectField label="合作状态" value={draft.status} onChange={(value) => set("status", value)} options={STATUS_OPTIONS} />
             <Field label="合作预算（元）" value={draft.budget} onChange={(value) => set("budget", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
             <Field label="佣金比例（%）" value={draft.commissionRate} onChange={(value) => set("commissionRate", value)} type="number" min="0" step="0.01" placeholder="非返佣合作可留空" />
