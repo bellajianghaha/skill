@@ -2407,7 +2407,7 @@ function App() {
     return (
       <div className="page-header">
         <div>
-          <p className="eyebrow">TikTok Shop Creator SOP</p>
+          <p className="eyebrow">INBIKE AI MARKETING</p>
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
@@ -5053,9 +5053,9 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span>TT</span>
+          <span>IB</span>
           <div>
-            <strong>Creator SOP</strong>
+            <strong>INBIKE AI MARKETING</strong>
             <small>运营工作台</small>
           </div>
         </div>
