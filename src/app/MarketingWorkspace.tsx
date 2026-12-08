@@ -73,20 +73,18 @@ export default function MarketingWorkspace() {
   function importCreators(result: CreatorImportResult) {
     let imported = 0;
     let duplicates = 0;
-    setData((current) => {
-      const existingKeys = new Set(current.creatorAccounts.map((account) => account.platform + ":" + account.handle.trim().replace(/^@/, "").toLowerCase()));
-      const creators = [...current.creators];
-      const accounts = [...current.creatorAccounts];
-      result.accounts.forEach((account, index) => {
-        const key = account.platform + ":" + account.handle.trim().replace(/^@/, "").toLowerCase();
-        if (existingKeys.has(key)) { duplicates += 1; return; }
-        existingKeys.add(key);
-        creators.push(result.creators[index]);
-        accounts.push(account);
-        imported += 1;
-      });
-      return { ...current, creators, creatorAccounts: accounts };
+    const existingKeys = new Set(data.creatorAccounts.map((account) => account.platform + ":" + account.handle.trim().replace(/^@/, "").toLowerCase()));
+    const creators = [...data.creators];
+    const accounts = [...data.creatorAccounts];
+    result.accounts.forEach((account, index) => {
+      const key = account.platform + ":" + account.handle.trim().replace(/^@/, "").toLowerCase();
+      if (existingKeys.has(key)) { duplicates += 1; return; }
+      existingKeys.add(key);
+      creators.push(result.creators[index]);
+      accounts.push(account);
+      imported += 1;
     });
+    setData({ ...data, creators, creatorAccounts: accounts });
     return { imported, duplicates };
   }
   function deleteCreator(creatorId: string) {
