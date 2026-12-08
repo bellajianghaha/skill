@@ -9,7 +9,7 @@ export type CreatorImportResult = {
 };
 
 function normalizedHeader(value: string): string {
-  return value.trim().toLowerCase().replace(/[\\s_/-]+/g, "");
+  return value.trim().toLowerCase().replace(/[\s_/-]+/g, "");
 }
 function readValue(record: Record<string, unknown>, aliases: string[]): string {
   const wanted = aliases.map(normalizedHeader);
