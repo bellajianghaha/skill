@@ -36,7 +36,7 @@ export const defaultCreatorFilmingRequirements: CreatorFilmingRequirements = {
   productLinkRequirement: '如合作平台支持商品关联，按双方确认的合作要求执行。',
   referenceVideoLinks: '',
   requirements: [],
-  keyContentPoints: ['展示主要产品使用方式', '展示真实使用场景'],
+  keyContentPoints: [],
   referenceLinks: [],
 };
 
@@ -510,6 +510,21 @@ function creatorGreeting(username: string): string {
   return normalized.startsWith('@') ? normalized : `@${normalized}`;
 }
 
+function requiredVideosForTask(task: Task, requirements: CreatorFilmingRequirements): number {
+  const requirementText = [requirements.videoCount, ...(requirements.requirements || [])].filter(Boolean).join("\\n");
+  const explicitMatch = requirementText.match(/(\\d+)\\s*(?:条视频|videos?)/i);
+  if (explicitMatch) {
+    const count = Number.parseInt(explicitMatch[1], 10);
+    if (Number.isSafeInteger(count) && count > 0) return count;
+  }
+  const progressMatch = String(task.videoProgress || "").match(/^\\s*\\d+\\s*(?:of|\\/)\\s*(\\d+)\\s*$/i);
+  if (progressMatch) {
+    const count = Number.parseInt(progressMatch[1], 10);
+    if (Number.isSafeInteger(count) && count > 0) return count;
+  }
+  return parseRequiredVideos(requirements);
+}
+
 export function generateMessage(
   task: Task,
   channel: Channel,
@@ -517,7 +532,7 @@ export function generateMessage(
   userReplyFocus = '',
   replyPersonalization: CreatorReplyPersonalization = {},
 ): GeneratedMessage {
-  const configuredRequiredVideos = parseRequiredVideos(filmingRequirements);
+  const configuredRequiredVideos = requiredVideosForTask(task, filmingRequirements);
   const scenarioSelection = scenarioForTask(task, configuredRequiredVideos);
   const { scenario, highRisk } = scenarioSelection;
   const name = creatorGreeting(task.username);
