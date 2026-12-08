@@ -195,13 +195,13 @@ describe('editable creator data helpers', () => {
 
 
 
-  it('migrates existing rows without store fields to 默认店铺', () => {
+  it('normalizes legacy rows without store fields to the INBIKE workspace', () => {
     window.localStorage.setItem(CREATOR_ROWS_STORAGE_KEY, JSON.stringify([{ ...row(), storeId: undefined, storeName: undefined }]));
 
     const [loaded] = loadCreatorRows();
 
-    expect(loaded.storeName).toBe('默认店铺');
-    expect(loaded.storeId).toBe('default-store');
+    expect(loaded.storeName).toBe('INBIKE');
+    expect(loaded.storeId).toBe('inbike');
   });
 
   it('allows same creator in a different store and marks cross-store creator', () => {

@@ -1,7 +1,7 @@
 import { arrivalDateDeltaDays, isDeliveredLogisticsStatus, isInTransitLogisticsStatus, normalizeVideoProgress, parseRequiredVideos } from './sopRules';
 import type { Channel, CommunicationAction, FollowUpHistoryEntry, GeneratedMessage, Task, UrgencyLevel } from './types';
 
-export const CHANNELS: Channel[] = ['TikTok DM', 'TikTok Shop Affiliate Message', 'Email', 'WhatsApp'];
+export const CHANNELS: Channel[] = ['小红书私信', '抖音私信', '微信', '邮件'];
 
 export type CreatorFilmingRequirements = {
   productName: string;
@@ -27,27 +27,16 @@ export type CreatorReplyPersonalization = {
 };
 
 export const defaultCreatorFilmingRequirements: CreatorFilmingRequirements = {
-  productName: '蒸汽梳毛器',
-  requiredScenes: '展示雾化功能；展示梳下来的浮毛；展示宠物真实反应；展示自然的日常宠物护理场景；展示清理过程',
-  sellingPoints: '蒸汽软化浮毛，梳毛同时收集毛发，适合日常宠物护理场景。',
-  videoLength: '每条视频 60 秒以上',
-  videoCount: '每位达人 2 条视频',
+  productName: '',
+  requiredScenes: '展示产品真实使用过程、具体使用场景和实际体验。',
+  sellingPoints: '',
+  videoLength: '',
+  videoCount: '',
   avoidShots: '',
-  productLinkRequirement: '必须挂 TikTok Shop 产品链接，并按 campaign 要求 tag 品牌账号。',
+  productLinkRequirement: '如合作平台支持商品关联，按双方确认的合作要求执行。',
   referenceVideoLinks: '',
-  requirements: [
-    '每位达人 2 条视频',
-    '每条视频 60 秒以上',
-    '必须 tag 品牌账号',
-    '必须挂 TikTok Shop 产品链接',
-  ],
-  keyContentPoints: [
-    '展示雾化功能',
-    '展示梳下来的浮毛',
-    '展示宠物真实反应',
-    '展示自然的日常宠物护理场景',
-    '展示清理过程',
-  ],
+  requirements: [],
+  keyContentPoints: [],
   referenceLinks: [],
 };
 
@@ -394,6 +383,8 @@ function toEnglishProductName(product: string): string {
 function toEnglishContentPoint(point: string): string {
   const normalized = point.trim();
   const translationMap: Record<string, string> = {
+    展示主要产品使用方式: 'show the main product use case',
+    展示真实使用场景: 'show a real-life use scene',
     展示雾化功能: 'show the mist feature',
     展示梳下来的浮毛: 'show the loose hair removed',
     展示宠物真实反应: "show your pet’s real reaction",
@@ -519,6 +510,21 @@ function creatorGreeting(username: string): string {
   return normalized.startsWith('@') ? normalized : `@${normalized}`;
 }
 
+function requiredVideosForTask(task: Task, requirements: CreatorFilmingRequirements): number {
+  const requirementText = [requirements.videoCount, ...(requirements.requirements || [])].filter(Boolean).join("\n");
+  const explicitMatch = requirementText.match(/(\d+)\s*(?:条视频|videos?)/i);
+  if (explicitMatch) {
+    const count = Number.parseInt(explicitMatch[1], 10);
+    if (Number.isSafeInteger(count) && count > 0) return count;
+  }
+  const progressMatch = String(task.videoProgress || "").match(/^\s*\d+\s*(?:of|\/)\s*(\d+)\s*$/i);
+  if (progressMatch) {
+    const count = Number.parseInt(progressMatch[1], 10);
+    if (Number.isSafeInteger(count) && count > 0) return count;
+  }
+  return parseRequiredVideos(requirements);
+}
+
 export function generateMessage(
   task: Task,
   channel: Channel,
@@ -526,7 +532,7 @@ export function generateMessage(
   userReplyFocus = '',
   replyPersonalization: CreatorReplyPersonalization = {},
 ): GeneratedMessage {
-  const configuredRequiredVideos = parseRequiredVideos(filmingRequirements);
+  const configuredRequiredVideos = requiredVideosForTask(task, filmingRequirements);
   const scenarioSelection = scenarioForTask(task, configuredRequiredVideos);
   const { scenario, highRisk } = scenarioSelection;
   const name = creatorGreeting(task.username);
@@ -1084,6 +1090,10 @@ Brand Team`;
 
 function buildChineseExplanation(scenario: string, channel: Channel, hasReferenceLinks: boolean): string {
   const channelNote: Record<Channel, string> = {
+    '小红书私信': '小红书私信版本简洁自然，重点突出合作内容和下一步动作。',
+    '抖音私信': '抖音私信版本简洁直接，适合快速确认合作进度。',
+    微信: '微信版本保持专业友好，方便连续沟通合作细节。',
+    邮件: '邮件版本结构更正式，包含背景、请求、下一步和结尾。',
     'TikTok DM': 'TikTok DM 版本更短、更自然，适合快速提醒，不会显得强势。',
     'TikTok Shop Affiliate Message': 'TikTok Shop 达人联盟消息更完整，明确说明合作背景和下一步动作。',
     Email: '邮件版本结构更正式，包含问候、背景、请求、下一步和结尾。',
@@ -1112,7 +1122,7 @@ function buildChineseExplanation(scenario: string, channel: Channel, hasReferenc
     ? ' 参考视频链接用于给达人参考拍摄模板、内容灵感或后续视频优化方向，并最多放入 3 条。'
     : '';
 
-  return `这条消息用于「${scenarioNotes[scenario] ?? scenario}」场景。语气保持专业、冷静、直接，符合美国本地 TikTok Shop affiliate campaign management 的沟通方式。${channelNote[channel]}${referenceLinksNote}`;
+  return `这条消息用于「${scenarioNotes[scenario] ?? scenario}」场景。语气保持专业、真实、直接，符合品牌方与达人合作沟通方式。${channelNote[channel]}${referenceLinksNote}`;
 }
 
 function removeChineseCharacters(value: string): string {

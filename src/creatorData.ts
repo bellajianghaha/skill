@@ -255,7 +255,7 @@ export function loadCreatorRows(): CreatorRow[] {
       .map((item) => toStoredRow(normalizeCreatorRowStore(item as CreatorRow)))
       .filter((row) => normalizeText(row.id));
   } catch {
-    storage.removeItem(CREATOR_ROWS_STORAGE_KEY);
+    // Preserve malformed legacy data for manual backup and recovery.
     return [];
   }
 }

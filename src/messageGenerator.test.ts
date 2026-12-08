@@ -1,8 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { classifyCreatorFollowUp, defaultCreatorFilmingRequirements, generateMessage, type CreatorFilmingRequirements } from './messageGenerator';
 import type { Task } from './types';
 
 const chineseCharacterPattern = /[\u3400-\u9fff]/;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-06-06T12:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function task(overrides: Partial<Task> = {}): Task {
   return {
@@ -31,8 +40,12 @@ function task(overrides: Partial<Task> = {}): Task {
 }
 
 function requirements(overrides: Partial<CreatorFilmingRequirements> = {}): CreatorFilmingRequirements {
+  const defaultVideoCount = overrides.videoCount ?? (overrides.requirements ? '' : '每位达人 2 条视频');
   return {
     ...defaultCreatorFilmingRequirements,
+    keyContentPoints: overrides.keyContentPoints ?? ['展示主要产品使用方式', '展示真实使用场景'],
+    videoCount: defaultVideoCount,
+    requirements: overrides.requirements ?? (defaultVideoCount ? [defaultVideoCount] : []),
     ...overrides,
   };
 }
