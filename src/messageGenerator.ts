@@ -36,7 +36,7 @@ export const defaultCreatorFilmingRequirements: CreatorFilmingRequirements = {
   productLinkRequirement: '如合作平台支持商品关联，按双方确认的合作要求执行。',
   referenceVideoLinks: '',
   requirements: [],
-  keyContentPoints: [],
+  keyContentPoints: ['展示主要产品使用方式', '展示真实使用场景'],
   referenceLinks: [],
 };
 
@@ -383,6 +383,8 @@ function toEnglishProductName(product: string): string {
 function toEnglishContentPoint(point: string): string {
   const normalized = point.trim();
   const translationMap: Record<string, string> = {
+    展示主要产品使用方式: 'show the main product use case',
+    展示真实使用场景: 'show a real-life use scene',
     展示雾化功能: 'show the mist feature',
     展示梳下来的浮毛: 'show the loose hair removed',
     展示宠物真实反应: "show your pet’s real reaction",
@@ -1073,6 +1075,10 @@ Brand Team`;
 
 function buildChineseExplanation(scenario: string, channel: Channel, hasReferenceLinks: boolean): string {
   const channelNote: Record<Channel, string> = {
+    '小红书私信': '小红书私信版本简洁自然，重点突出合作内容和下一步动作。',
+    '抖音私信': '抖音私信版本简洁直接，适合快速确认合作进度。',
+    微信: '微信版本保持专业友好，方便连续沟通合作细节。',
+    邮件: '邮件版本结构更正式，包含背景、请求、下一步和结尾。',
     'TikTok DM': 'TikTok DM 版本更短、更自然，适合快速提醒，不会显得强势。',
     'TikTok Shop Affiliate Message': 'TikTok Shop 达人联盟消息更完整，明确说明合作背景和下一步动作。',
     Email: '邮件版本结构更正式，包含问候、背景、请求、下一步和结尾。',
@@ -1101,7 +1107,7 @@ function buildChineseExplanation(scenario: string, channel: Channel, hasReferenc
     ? ' 参考视频链接用于给达人参考拍摄模板、内容灵感或后续视频优化方向，并最多放入 3 条。'
     : '';
 
-  return `这条消息用于「${scenarioNotes[scenario] ?? scenario}」场景。语气保持专业、冷静、直接，符合美国本地 TikTok Shop affiliate campaign management 的沟通方式。${channelNote[channel]}${referenceLinksNote}`;
+  return `这条消息用于「${scenarioNotes[scenario] ?? scenario}」场景。语气保持专业、真实、直接，符合品牌方与达人合作沟通方式。${channelNote[channel]}${referenceLinksNote}`;
 }
 
 function removeChineseCharacters(value: string): string {
