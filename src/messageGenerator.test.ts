@@ -43,6 +43,7 @@ function requirements(overrides: Partial<CreatorFilmingRequirements> = {}): Crea
   const defaultVideoCount = overrides.videoCount ?? (overrides.requirements ? '' : '每位达人 2 条视频');
   return {
     ...defaultCreatorFilmingRequirements,
+    keyContentPoints: overrides.keyContentPoints ?? ['展示主要产品使用方式', '展示真实使用场景'],
     videoCount: defaultVideoCount,
     requirements: overrides.requirements ?? (defaultVideoCount ? [defaultVideoCount] : []),
     ...overrides,
