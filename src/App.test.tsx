@@ -60,7 +60,7 @@ describe("INBIKE AI MARKETING workspace", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "添加账号" }));
-    expect(screen.getByLabelText(/平台/)).toHaveValue("douyin");
+    expect(screen.getByLabelText("平台")).toHaveValue("douyin");
     await user.type(screen.getByLabelText(/达人账号/), "bella_douyin");
     await user.click(screen.getByRole("button", { name: "添加平台账号" }));
     expect(screen.getByText("bella_douyin")).toBeInTheDocument();
