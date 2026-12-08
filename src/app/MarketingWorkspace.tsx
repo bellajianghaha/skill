@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { AttributionRecord, Collaboration, ContentAsset, Creator, CreatorAccount, FollowUpActivity, MarketingData, PerformanceSnapshot, Product, SampleShipment } from "../domain/marketing";
 import { EMPTY_MARKETING_DATA } from "../domain/marketing";
-import { loadMarketingData, preserveAndResetMarketingData, restoreMarketingBackup, saveMarketingData, serializeBackup } from "../domain/dataStore";
+import { createMarketingRepository, preserveAndResetMarketingData } from "../domain/dataStore";
 import type { CreatorImportResult } from "./creatorImportExport";
 import { ActionButton, Tag } from "./components";
 import type { AppPage } from "./types";
@@ -33,6 +33,7 @@ function upsert<T extends { id: string }>(rows: T[], record: T): T[] {
 }
 
 export default function MarketingWorkspace() {
+  const repository = useMemo(() => createMarketingRepository(), []);
   const [page, setPage] = useState<AppPage>("dashboard");
   const [data, setData] = useState<MarketingData>(EMPTY_MARKETING_DATA);
   const [storageReady, setStorageReady] = useState(false);
@@ -40,23 +41,26 @@ export default function MarketingWorkspace() {
   const [persistError, setPersistError] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      setData(loadMarketingData());
+    let active = true;
+    repository.load().then((loaded) => {
+      if (!active) return;
+      setData(loaded);
       setStorageReady(true);
-    } catch (error) {
+    }).catch((error: unknown) => {
+      if (!active) return;
       setLoadError(error instanceof Error ? error.message : "本地数据无法读取");
       setStorageReady(false);
-    }
-  }, []);
+    });
+    return () => { active = false; };
+  }, [repository]);
   useEffect(() => {
     if (!storageReady) return;
-    try {
-      saveMarketingData(data);
+    repository.save(data).then(() => {
       setPersistError(null);
-    } catch (error) {
+    }).catch((error: unknown) => {
       setPersistError(error instanceof Error ? error.message : "本地保存失败");
-    }
-  }, [data, storageReady]);
+    });
+  }, [data, storageReady, repository]);
 
   function saveCreator(creator: Creator, account: CreatorAccount, previousAccountId?: string) {
     setData((current) => {
@@ -127,9 +131,9 @@ export default function MarketingWorkspace() {
       attributionRecords: current.attributionRecords.filter((item) => item.collaborationId !== collaborationId),
     }));
   }
-  function restoreData(next: MarketingData) {
+  async function restoreData(next: MarketingData) {
     try {
-      restoreMarketingBackup(serializeBackup(next));
+      await repository.restore(repository.backup(next));
       setData(next);
       setStorageReady(true);
       setLoadError(null);
