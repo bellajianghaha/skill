@@ -1,6 +1,10 @@
 export type Priority = 'Highest' | 'High' | 'Medium' | 'Low' | 'None';
 
 export type Channel =
+  | '小红书私信'
+  | '抖音私信'
+  | '微信'
+  | '邮件'
   | 'TikTok DM'
   | 'TikTok Shop Affiliate Message'
   | 'Email'
