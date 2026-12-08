@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import type { MarketingData } from "../../domain/marketing";
-import { backupLegacyStorage, createLegacyMigrationReport, downloadJsonBackup, exportMarketingCsv, importMarketingCsv, parseBackup } from "../../domain/dataStore";
+import { backupLegacyStorage, createLegacyMigrationReport, downloadJsonBackup, exportMarketingCsv, importMarketingCsv, MARKETING_STORAGE_KEY, parseBackup } from "../../domain/dataStore";
 import { ActionButton, EmptyState, PageHeader, Panel, Tag } from "../components";
 
 function downloadText(filename: string, content: string, type: string) {
@@ -65,7 +65,7 @@ export function SettingsPage(props: {
   return (
     <>
       <PageHeader eyebrow="WORKSPACE SETTINGS" title="数据与备份" description="数据保存在当前浏览器。JSON 是完整备份格式，CSV 用于跨表格工具交换。" />
-      {props.loadError ? <div className="alert alert-danger"><strong>本地数据读取失败，原始内容已保留。</strong><p>{props.loadError}</p><p>不要清理浏览器缓存。你可以先检查原始备份，或选择将损坏数据另存后初始化空工作区。</p><ActionButton variant="danger" onClick={() => { if (window.confirm("将当前损坏数据另存为恢复副本，并初始化空工作区？不会删除恢复副本。")) props.onResetCorruptStore(); }}>保留恢复副本并初始化空工作区</ActionButton></div> : null}
+      {props.loadError ? <div className="alert alert-danger"><strong>本地数据读取失败，原始内容已保留。</strong><p>{props.loadError}</p><p>不要清理浏览器缓存。你可以先检查原始备份，或选择将损坏数据另存后初始化空工作区。</p><div className="settings-actions"><ActionButton onClick={() => { const raw = window.localStorage.getItem(MARKETING_STORAGE_KEY); if (raw !== null) downloadText("INBIKE-损坏数据原文.json", raw, "application/json;charset=utf-8"); else setNotice("没有找到可导出的损坏数据原文。"); }}>下载损坏数据原文</ActionButton><ActionButton variant="danger" onClick={() => { if (window.confirm("将当前损坏数据另存为恢复副本，并初始化空工作区？不会删除恢复副本。")) props.onResetCorruptStore(); }}>保留恢复副本并初始化空工作区</ActionButton></div></div> : null}
       <div className="content-grid">
         <Panel title="JSON 完整备份" description="包含全部九类业务数据、版本号和导出时间。恢复前会保留当前数据副本。">
           <div className="settings-actions"><ActionButton variant="primary" onClick={() => { downloadJsonBackup(props.data); setNotice("JSON 备份已导出。"); }}>下载 JSON 备份</ActionButton><label className="btn secondary file-button">导入 JSON 备份<input type="file" accept=".json,application/json" onChange={(event) => void importJson(event)} /></label></div>
