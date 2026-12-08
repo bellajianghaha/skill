@@ -16,8 +16,8 @@ export function PerformancePage(props: { data: MarketingData; onSaveSnapshot: (i
   const totalGmv = props.data.attributionRecords.reduce((sum, item) => sum + (item.gmv ?? 0), 0);
   const totalOrders = props.data.attributionRecords.reduce((sum, item) => sum + (item.orderCount ?? 0), 0);
   const totalRefunds = props.data.attributionRecords.reduce((sum, item) => sum + (item.refundAmount ?? 0), 0);
-  function setSnapshot<K extends keyof SnapshotDraft>(key: K, value: SnapshotDraft[K]) { setSnapshot((current) => ({ ...current, [key]: value })); }
-  function setAttribution<K extends keyof AttributionDraft>(key: K, value: AttributionDraft[K]) { setAttribution((current) => ({ ...current, [key]: value })); }
+  function updateSnapshot<K extends keyof SnapshotDraft>(key: K, value: SnapshotDraft[K]) { setSnapshot((current) => ({ ...current, [key]: value })); }
+  function updateAttribution<K extends keyof AttributionDraft>(key: K, value: AttributionDraft[K]) { setAttribution((current) => ({ ...current, [key]: value })); }
   function submitSnapshot(event: FormEvent) {
     event.preventDefault();
     if (!snapshot.collaborationId) return;
@@ -63,31 +63,31 @@ export function PerformancePage(props: { data: MarketingData; onSaveSnapshot: (i
       <div className="content-grid">
         <Panel title="录入内容效果快照" description="建议在笔记发布后按固定周期录入曝光、互动、点击等数据。">
           {collaborationOptions.length ? <form className="form-grid" onSubmit={submitSnapshot}>
-            <SelectField label="关联合作" value={snapshot.collaborationId} onChange={(value) => setSnapshot("collaborationId", value)} placeholder="选择合作" options={collaborationOptions} required />
-            <SelectField label="数据平台" value={snapshot.platform} onChange={(value) => setSnapshot("platform", value as SocialPlatform)} options={[...SOCIAL_PLATFORM_OPTIONS]} />
-            <Field label="数据采集日期" value={snapshot.capturedAt} onChange={(value) => setSnapshot("capturedAt", value)} type="date" />
-            <Field label="曝光量" value={snapshot.impressions} onChange={(value) => setSnapshot("impressions", value)} type="number" min="0" placeholder="未知留空" />
-            <Field label="互动量" value={snapshot.engagements} onChange={(value) => setSnapshot("engagements", value)} type="number" min="0" placeholder="未知留空" />
-            <Field label="点击量" value={snapshot.clicks} onChange={(value) => setSnapshot("clicks", value)} type="number" min="0" placeholder="未知留空" />
-            <Field label="订单量" value={snapshot.orders} onChange={(value) => setSnapshot("orders", value)} type="number" min="0" placeholder="未知留空" />
-            <Field label="GMV（元）" value={snapshot.gmv} onChange={(value) => setSnapshot("gmv", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
-            <Field label="退款金额（元）" value={snapshot.refunds} onChange={(value) => setSnapshot("refunds", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
-            <Field label="投放消耗（元）" value={snapshot.spend} onChange={(value) => setSnapshot("spend", value)} type="number" min="0" step="0.01" placeholder="自然流量可留空" />
+            <SelectField label="关联合作" value={snapshot.collaborationId} onChange={(value) => updateSnapshot("collaborationId", value)} placeholder="选择合作" options={collaborationOptions} required />
+            <SelectField label="数据平台" value={snapshot.platform} onChange={(value) => updateSnapshot("platform", value as SocialPlatform)} options={[...SOCIAL_PLATFORM_OPTIONS]} />
+            <Field label="数据采集日期" value={snapshot.capturedAt} onChange={(value) => updateSnapshot("capturedAt", value)} type="date" />
+            <Field label="曝光量" value={snapshot.impressions} onChange={(value) => updateSnapshot("impressions", value)} type="number" min="0" placeholder="未知留空" />
+            <Field label="互动量" value={snapshot.engagements} onChange={(value) => updateSnapshot("engagements", value)} type="number" min="0" placeholder="未知留空" />
+            <Field label="点击量" value={snapshot.clicks} onChange={(value) => updateSnapshot("clicks", value)} type="number" min="0" placeholder="未知留空" />
+            <Field label="订单量" value={snapshot.orders} onChange={(value) => updateSnapshot("orders", value)} type="number" min="0" placeholder="未知留空" />
+            <Field label="GMV（元）" value={snapshot.gmv} onChange={(value) => updateSnapshot("gmv", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
+            <Field label="退款金额（元）" value={snapshot.refunds} onChange={(value) => updateSnapshot("refunds", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
+            <Field label="投放消耗（元）" value={snapshot.spend} onChange={(value) => updateSnapshot("spend", value)} type="number" min="0" step="0.01" placeholder="自然流量可留空" />
             <div className="form-actions field-full"><ActionButton type="submit" variant="primary">保存效果快照</ActionButton></div>
           </form> : <EmptyState title="暂无合作记录" description="先创建达人合作，再为合作录入内容效果数据。" />}
         </Panel>
         <Panel title="录入成交归因" description="记录成交来自哪个内容平台、最终在哪个电商平台成交。">
           {collaborationOptions.length ? <form className="form-grid" onSubmit={submitAttribution}>
-            <SelectField label="关联合作" value={attribution.collaborationId} onChange={(value) => setAttribution("collaborationId", value)} placeholder="选择合作" options={collaborationOptions} required />
-            <SelectField label="流量来源平台" value={attribution.sourcePlatform} onChange={(value) => setAttribution("sourcePlatform", value as SocialPlatform)} options={[...SOCIAL_PLATFORM_OPTIONS]} />
-            <SelectField label="成交平台" value={attribution.commercePlatform} onChange={(value) => setAttribution("commercePlatform", value as CommercePlatform)} options={[...COMMERCE_PLATFORM_OPTIONS]} />
-            <SelectField label="归因方式" value={attribution.attributionMethod} onChange={(value) => setAttribution("attributionMethod", value as AttributionRecord["attributionMethod"])} options={[{ value: "manual", label: "人工核对" }, { value: "imported", label: "报表导入" }, { value: "platform_reported", label: "平台归因数据" }]} />
-            <Field label="归因日期" value={attribution.attributedAt} onChange={(value) => setAttribution("attributedAt", value)} type="date" />
-            <Field label="订单量" value={attribution.orderCount} onChange={(value) => setAttribution("orderCount", value)} type="number" min="0" placeholder="未知留空" />
-            <Field label="GMV（元）" value={attribution.gmv} onChange={(value) => setAttribution("gmv", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
-            <Field label="退款金额（元）" value={attribution.refundAmount} onChange={(value) => setAttribution("refundAmount", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
-            <Field label="归因可信度（0-100）" value={attribution.confidence} onChange={(value) => setAttribution("confidence", value)} type="number" min="0" max="100" placeholder="可留空" />
-            <TextAreaField label="归因依据" value={attribution.evidenceNote} onChange={(value) => setAttribution("evidenceNote", value)} placeholder="例如：达人专属券、淘宝联盟报表、订单备注人工核对" rows={2} />
+            <SelectField label="关联合作" value={attribution.collaborationId} onChange={(value) => updateAttribution("collaborationId", value)} placeholder="选择合作" options={collaborationOptions} required />
+            <SelectField label="流量来源平台" value={attribution.sourcePlatform} onChange={(value) => updateAttribution("sourcePlatform", value as SocialPlatform)} options={[...SOCIAL_PLATFORM_OPTIONS]} />
+            <SelectField label="成交平台" value={attribution.commercePlatform} onChange={(value) => updateAttribution("commercePlatform", value as CommercePlatform)} options={[...COMMERCE_PLATFORM_OPTIONS]} />
+            <SelectField label="归因方式" value={attribution.attributionMethod} onChange={(value) => updateAttribution("attributionMethod", value as AttributionRecord["attributionMethod"])} options={[{ value: "manual", label: "人工核对" }, { value: "imported", label: "报表导入" }, { value: "platform_reported", label: "平台归因数据" }]} />
+            <Field label="归因日期" value={attribution.attributedAt} onChange={(value) => updateAttribution("attributedAt", value)} type="date" />
+            <Field label="订单量" value={attribution.orderCount} onChange={(value) => updateAttribution("orderCount", value)} type="number" min="0" placeholder="未知留空" />
+            <Field label="GMV（元）" value={attribution.gmv} onChange={(value) => updateAttribution("gmv", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
+            <Field label="退款金额（元）" value={attribution.refundAmount} onChange={(value) => updateAttribution("refundAmount", value)} type="number" min="0" step="0.01" placeholder="未知留空" />
+            <Field label="归因可信度（0-100）" value={attribution.confidence} onChange={(value) => updateAttribution("confidence", value)} type="number" min="0" max="100" placeholder="可留空" />
+            <TextAreaField label="归因依据" value={attribution.evidenceNote} onChange={(value) => updateAttribution("evidenceNote", value)} placeholder="例如：达人专属券、淘宝联盟报表、订单备注人工核对" rows={2} />
             <div className="form-actions field-full"><ActionButton type="submit" variant="primary">保存成交归因</ActionButton></div>
           </form> : <EmptyState title="暂无合作记录" description="先创建达人合作，再建立成交归因记录。" />}
         </Panel>
