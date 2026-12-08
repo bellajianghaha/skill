@@ -3,7 +3,7 @@ import { campaignIdentity, campaignIdFromName, campaignToFilmingRequirements, cr
 import { defaultCreatorFilmingRequirements } from './messageGenerator';
 import type { CreatorRow } from './types';
 
-function row(product: string, storeName = '默认店铺', storeId = 'default-store'): CreatorRow {
+function row(product: string, storeName = 'INBIKE', storeId = 'inbike'): CreatorRow {
   return {
     id: product || 'missing',
     username: `creator-${product}`,
@@ -32,16 +32,17 @@ function row(product: string, storeName = '默认店铺', storeId = 'default-sto
 }
 
 describe('campaign data helpers', () => {
-  it('detects unique product campaigns from uploaded creator rows', () => {
-    expect(detectCampaignNames([row('宠物蒸汽梳毛器'), row('逗猫棒'), row('宠物蒸汽梳毛器'), row('')]).map((item) => item.productName)).toEqual(['宠物蒸汽梳毛器', '逗猫棒']);
+  it('detects unique product campaigns from creator rows without injecting product defaults', () => {
+    expect(detectCampaignNames([row('初涧'), row('兰若'), row('初涧'), row('')]).map((item) => item.productName)).toEqual(['初涧', '兰若']);
   });
 
-  it('merges detected products into campaign objects with product-specific presets', () => {
-    const campaigns = mergeDetectedCampaigns([], [row('宠物蒸汽梳毛器'), row('逗猫棒'), row('宠物清洁手套')], defaultCreatorFilmingRequirements);
+  it('creates neutral campaign records without product-specific assumptions', () => {
+    const campaigns = mergeDetectedCampaigns([], [row('初涧'), row('兰若'), row('IQ970')], defaultCreatorFilmingRequirements);
 
-    expect(campaigns.map((campaign) => campaign.productName)).toEqual(['宠物蒸汽梳毛器', '逗猫棒', '宠物清洁手套']);
-    expect(campaigns.find((campaign) => campaign.productName === '逗猫棒')?.keyContentPoints).toContain('展示猫咪真实互动');
-    expect(campaigns.find((campaign) => campaign.productName === '宠物清洁手套')?.requirements).toContain('每条视频 40 秒以上');
+    expect(campaigns.map((campaign) => campaign.productName)).toEqual(['初涧', '兰若', 'IQ970']);
+    expect(campaigns.every((campaign) => campaign.requirements.length === 0)).toBe(true);
+    expect(campaigns.every((campaign) => campaign.keyContentPoints.length === 0)).toBe(true);
+    expect(campaigns[0].tagRequirement).not.toContain('TikTok Shop');
   });
 
   it('scopes same product names by store when merging detected campaigns', () => {
@@ -58,12 +59,12 @@ describe('campaign data helpers', () => {
   });
 
   it('converts a campaign into isolated filming requirements for message generation', () => {
-    const campaign = createCampaignFromName('逗猫棒', defaultCreatorFilmingRequirements);
-    const requirements = campaignToFilmingRequirements({ ...campaign, referenceLinks: ['https://example.com/cat'] }, defaultCreatorFilmingRequirements);
+    const campaign = createCampaignFromName('初涧', defaultCreatorFilmingRequirements);
+    const requirements = campaignToFilmingRequirements({ ...campaign, keyContentPoints: ['真实骑行体验'], referenceLinks: ['https://example.com/brief'] }, defaultCreatorFilmingRequirements);
 
-    expect(requirements.productName).toBe('逗猫棒');
-    expect(requirements.keyContentPoints).toContain('展示逗猫棒弹性');
-    expect(requirements.referenceLinks).toEqual(['https://example.com/cat']);
+    expect(requirements.productName).toBe('初涧');
+    expect(requirements.keyContentPoints).toContain('真实骑行体验');
+    expect(requirements.referenceLinks).toEqual(['https://example.com/brief']);
   });
   it('keeps the eight campaign filming fields independent per product', () => {
     const petBrush = createCampaignFromName('Pet Brush', defaultCreatorFilmingRequirements);
