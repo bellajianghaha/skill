@@ -57,7 +57,7 @@ export function createCampaignFromName(name: string, fallback: CreatorFilmingReq
     requirements: preset.requirements ?? fallback.requirements,
     keyContentPoints: preset.keyContentPoints ?? fallback.keyContentPoints,
     avoidShots: preset.avoidShots ?? '',
-    videoCount: preset.videoCount ?? fallback.videoCount ?? String((preset.requirements ?? fallback.requirements).join('\n').match(/(\d+)\s*条视频/)?.[1] ?? '2'),
+    videoCount: preset.videoCount ?? fallback.videoCount ?? String((preset.requirements ?? fallback.requirements).join('\n').match(/(\d+)\s*条视频/)?.[1] ?? ''),
     videoLength: preset.videoLength ?? fallback.videoLength ?? ((preset.requirements ?? fallback.requirements).find((item) => item.includes('秒')) ?? ''),
     tagRequirement: preset.tagRequirement ?? fallback.productLinkRequirement ?? '按合作平台与双方约定执行商品关联（如适用）',
     productLink: preset.productLink ?? '',
@@ -91,7 +91,7 @@ export function loadCampaigns(): Campaign[] {
       return ({ ...createCampaignFromName(item.productName, defaultCreatorFilmingRequirements, storeName, storeId), ...item, storeId, storeName, id: item.id || campaignIdFromName(item.productName) });
     });
   } catch {
-    storage()?.removeItem(CAMPAIGNS_STORAGE_KEY);
+    // Keep invalid legacy content untouched until it has been backed up.
     return [];
   }
 }
