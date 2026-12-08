@@ -55,9 +55,9 @@ export function PerformancePage(props: { data: MarketingData; onSaveSnapshot: (i
     <>
       <PageHeader eyebrow="PERFORMANCE & ATTRIBUTION" title="投放效果与成交归因" description="分别记录内容表现和成交归因，区分平台数据、人工统计与导入数据，不虚构自动追踪能力。" />
       <div className="stat-grid compact-stats">
-        <div className="stat-card"><div className="stat-top"><span>归因订单</span><span className="stat-icon">▤</span></div><strong>{formatNumber(totalOrders)}</strong><small>来自归因记录</small></div>
-        <div className="stat-card"><div className="stat-top"><span>归因 GMV</span><span className="stat-icon">¥</span></div><strong>{formatMoney(totalGmv)}</strong><small>不含未录入订单</small></div>
-        <div className="stat-card"><div className="stat-top"><span>退款金额</span><span className="stat-icon">↩</span></div><strong>{formatMoney(totalRefunds)}</strong><small>来自归因记录</small></div>
+        <div className="stat-card"><div className="stat-top"><span>归因订单</span><span className="stat-icon">▤</span></div><strong>{props.data.attributionRecords.length ? formatNumber(totalOrders) : "暂无数据"}</strong><small>来自归因记录</small></div>
+        <div className="stat-card"><div className="stat-top"><span>归因 GMV</span><span className="stat-icon">¥</span></div><strong>{props.data.attributionRecords.length ? formatMoney(totalGmv) : "暂无数据"}</strong><small>不含未录入订单</small></div>
+        <div className="stat-card"><div className="stat-top"><span>退款金额</span><span className="stat-icon">↩</span></div><strong>{props.data.attributionRecords.length ? formatMoney(totalRefunds) : "暂无数据"}</strong><small>来自归因记录</small></div>
         <div className="stat-card"><div className="stat-top"><span>效果快照</span><span className="stat-icon">⌁</span></div><strong>{snapshots.length}</strong><small>按采集时间留档</small></div>
       </div>
       <div className="content-grid">
