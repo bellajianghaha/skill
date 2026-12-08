@@ -58,6 +58,18 @@ describe("INBIKE AI MARKETING workspace", () => {
       expect(saved.data.creatorAccounts[0].platform).toBe("xiaohongshu");
       expect(saved.data.creatorAccounts[0].followerCount).toBe(12000);
     });
+
+    await user.click(screen.getByRole("button", { name: "添加账号" }));
+    expect(screen.getByLabelText(/平台/)).toHaveValue("douyin");
+    await user.type(screen.getByLabelText(/达人账号/), "bella_douyin");
+    await user.click(screen.getByRole("button", { name: "添加平台账号" }));
+    expect(screen.getByText("bella_douyin")).toBeInTheDocument();
+    await waitFor(() => {
+      const saved = JSON.parse(window.localStorage.getItem(MARKETING_STORAGE_KEY) || "{}");
+      expect(saved.data.creators).toHaveLength(1);
+      expect(saved.data.creatorAccounts).toHaveLength(2);
+      expect(saved.data.creatorAccounts[1].platform).toBe("douyin");
+    });
   });
 
   it("keeps unknown product cost and inventory empty rather than writing zero", async () => {
