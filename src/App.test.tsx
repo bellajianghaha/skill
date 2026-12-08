@@ -46,7 +46,7 @@ describe("INBIKE AI MARKETING workspace", () => {
     await navigate(user, /达人资源库/);
     await user.type(screen.getByLabelText(/达人名称/), "骑行日常小A");
     await user.selectOptions(screen.getByLabelText("平台"), "xiaohongshu");
-    await user.type(screen.getByLabelText("达人账号"), "bella_rides");
+    await user.type(screen.getByLabelText(/达人账号/), "bella_rides");
     await user.type(screen.getByLabelText("粉丝数"), "12000");
     await user.click(screen.getByRole("button", { name: "添加达人" }));
 
