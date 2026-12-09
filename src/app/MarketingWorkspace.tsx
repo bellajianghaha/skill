@@ -16,15 +16,15 @@ import { PerformancePage } from "./pages/PerformancePage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 const navigation: Array<{ key: AppPage; label: string; icon: string; group: string }> = [
-  { key: "dashboard", label: "工作台总览", icon: "⌂", group: "总览" },
-  { key: "creators", label: "达人资源库", icon: "◎", group: "资源管理" },
-  { key: "products", label: "产品资料库", icon: "◇", group: "资源管理" },
-  { key: "collaborations", label: "达人合作", icon: "↗", group: "合作执行" },
-  { key: "followups", label: "跟进记录", icon: "◷", group: "合作执行" },
-  { key: "shipments", label: "样品寄送", icon: "▱", group: "合作执行" },
-  { key: "content", label: "内容与授权", icon: "▧", group: "内容资产" },
-  { key: "performance", label: "效果与归因", icon: "⌁", group: "数据分析" },
-  { key: "settings", label: "数据与备份", icon: "⚙", group: "系统" },
+  { key: "dashboard", label: "工作台总览", icon: "⌂", group: "工作台" },
+  { key: "creators", label: "达人资源管理", icon: "◎", group: "营销运营" },
+  { key: "products", label: "产品资料库", icon: "◇", group: "营销运营" },
+  { key: "collaborations", label: "合作跟踪", icon: "↗", group: "营销运营" },
+  { key: "followups", label: "跟进记录", icon: "◷", group: "营销运营" },
+  { key: "shipments", label: "样品寄送", icon: "▱", group: "营销运营" },
+  { key: "content", label: "内容素材库", icon: "▧", group: "内容管理" },
+  { key: "performance", label: "数据分析", icon: "⌁", group: "数据分析" },
+  { key: "settings", label: "数据与备份", icon: "⚙", group: "系统设置" },
 ];
 function upsert<T extends { id: string }>(rows: T[], record: T): T[] {
   const index = rows.findIndex((item) => item.id === record.id);
@@ -35,6 +35,7 @@ function upsert<T extends { id: string }>(rows: T[], record: T): T[] {
 export default function MarketingWorkspace() {
   const repository = useMemo(() => createMarketingRepository(), []);
   const [page, setPage] = useState<AppPage>("dashboard");
+  const [openTabs, setOpenTabs] = useState<AppPage[]>(["dashboard"]);
   const [data, setData] = useState<MarketingData>(EMPTY_MARKETING_DATA);
   const [storageReady, setStorageReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -151,19 +152,42 @@ export default function MarketingWorkspace() {
     }
   }
 
+  function navigateTo(nextPage: AppPage) {
+    setOpenTabs((current) => current.includes(nextPage) ? current : [...current, nextPage]);
+    setPage(nextPage);
+  }
+  function closeTab(targetPage: AppPage) {
+    if (targetPage === "dashboard") return;
+    const nextTabs = openTabs.filter((item) => item !== targetPage);
+    setOpenTabs(nextTabs.length ? nextTabs : ["dashboard"]);
+    if (page === targetPage) setPage(nextTabs[nextTabs.length - 1] ?? "dashboard");
+  }
+
   const activeItem = navigation.find((item) => item.key === page);
   const today = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(new Date());
   return (
     <div className="app-shell">
+      <header className="global-header">
+        <div className="global-brand">
+          <div className="brand-mark">IB</div>
+          <div className="global-brand-copy">
+            <strong>INBIKE 市场工作台</strong>
+            <span>达人合作 / 样品管理 / 内容回收</span>
+          </div>
+        </div>
+        <div className="global-header-meta">
+          <span className="header-date">{today}</span>
+          <Tag tone="success">本地保存</Tag>
+        </div>
+      </header>
       <aside className="sidebar">
-        <div className="brand-lockup"><div className="brand-mark">IB</div><div><strong>INBIKE</strong><span>AI MARKETING</span></div></div>
-        <div className="workspace-label">PERSONAL WORKSPACE</div>
+        <div className="sidebar-intro"><strong>工作台导航</strong><small>MARKETING OPERATIONS</small></div>
         <nav className="main-nav" aria-label="主导航">
-          {["总览", "资源管理", "合作执行", "内容资产", "数据分析", "系统"].map((group) => (
+          {["工作台", "营销运营", "内容管理", "数据分析", "系统设置"].map((group) => (
             <div className="nav-group" key={group}>
               <div className="nav-group-label">{group}</div>
               {navigation.filter((item) => item.group === group).map((item) => (
-                <button key={item.key} className={"nav-item " + (page === item.key ? "active" : "")} onClick={() => setPage(item.key)}>
+                <button key={item.key} className={"nav-item " + (page === item.key ? "active" : "")} onClick={() => navigateTo(item.key)}>
                   <span className="nav-icon">{item.icon}</span><span>{item.label}</span>{page === item.key ? <i /> : null}
                 </button>
               ))}
@@ -173,11 +197,24 @@ export default function MarketingWorkspace() {
         <div className="sidebar-bottom"><div className="local-indicator"><span />本地数据模式</div><small>第一阶段 · 个人使用</small></div>
       </aside>
       <main className="workspace">
-        <div className="topbar"><div><span className="breadcrumb">INBIKE / {activeItem?.group || "工作台"}</span><strong>{activeItem?.label || "工作台总览"}</strong></div><div className="topbar-meta"><span>{today}</span><Tag tone="success">LOCAL</Tag></div></div>
+        <div className="workspace-tabs" role="tablist" aria-label="已打开页面">
+          {openTabs.map((tab) => {
+            const item = navigation.find((entry) => entry.key === tab);
+            return (
+              <div className={"workspace-tab " + (page === tab ? "active" : "")} key={tab}>
+                <button type="button" className="workspace-tab-label" role="tab" aria-selected={page === tab} onClick={() => setPage(tab)}>
+                  <span className="workspace-tab-icon">{item?.icon}</span><span>{item?.label}</span>
+                </button>
+                {tab !== "dashboard" ? <button type="button" className="workspace-tab-close" aria-label={"关闭" + (item?.label || "页面")} onClick={() => closeTab(tab)}>×</button> : null}
+              </div>
+            );
+          })}
+          <button type="button" className="workspace-tab-add" aria-label="打开达人资源管理" title="打开达人资源管理" onClick={() => navigateTo("creators")}>＋</button>
+        </div>
         <div className="page-content">
           {loadError ? <div className="alert alert-danger"><strong>检测到本地数据读取异常</strong><p>{loadError}。为保护数据，系统暂停自动写入。请进入「数据与备份」处理，不要清理浏览器数据。</p></div> : null}
           {persistError ? <div className="alert alert-danger"><strong>数据保存失败</strong><p>{persistError}。请立即导出可读取的数据并检查浏览器存储空间。</p></div> : null}
-          {page === "dashboard" ? <DashboardPage data={data} onNavigate={setPage} /> : null}
+          {page === "dashboard" ? <DashboardPage data={data} onNavigate={navigateTo} /> : null}
           {page === "creators" ? <CreatorsPage data={data} onSave={saveCreator} onDelete={deleteCreator} onImport={importCreators} /> : null}
           {page === "products" ? <ProductsPage data={data} onSave={(item: Product) => setData((current) => ({ ...current, products: upsert(current.products, item) }))} onDelete={deleteProduct} /> : null}
           {page === "collaborations" ? <CollaborationsPage data={data} onSave={(item: Collaboration) => setData((current) => ({ ...current, collaborations: upsert(current.collaborations, item) }))} onDelete={deleteCollaboration} /> : null}
