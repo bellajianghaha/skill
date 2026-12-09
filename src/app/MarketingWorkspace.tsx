@@ -17,13 +17,13 @@ import { SettingsPage } from "./pages/SettingsPage";
 
 const navigation: Array<{ key: AppPage; label: string; icon: string; group: string }> = [
   { key: "dashboard", label: "工作台总览", icon: "⌂", group: "工作台" },
-  { key: "creators", label: "达人资源管理", icon: "◎", group: "营销运营" },
+  { key: "creators", label: "达人资源库", icon: "◎", group: "营销运营" },
   { key: "products", label: "产品资料库", icon: "◇", group: "营销运营" },
-  { key: "collaborations", label: "合作跟踪", icon: "↗", group: "营销运营" },
+  { key: "collaborations", label: "达人合作", icon: "↗", group: "营销运营" },
   { key: "followups", label: "跟进记录", icon: "◷", group: "营销运营" },
   { key: "shipments", label: "样品寄送", icon: "▱", group: "营销运营" },
-  { key: "content", label: "内容素材库", icon: "▧", group: "内容管理" },
-  { key: "performance", label: "数据分析", icon: "⌁", group: "数据分析" },
+  { key: "content", label: "内容与授权", icon: "▧", group: "内容管理" },
+  { key: "performance", label: "效果与归因", icon: "⌁", group: "数据分析" },
   { key: "settings", label: "数据与备份", icon: "⚙", group: "系统设置" },
 ];
 function upsert<T extends { id: string }>(rows: T[], record: T): T[] {
@@ -173,6 +173,7 @@ export default function MarketingWorkspace() {
           <div className="global-brand-copy">
             <strong>INBIKE 市场工作台</strong>
             <span>达人合作 / 样品管理 / 内容回收</span>
+            <span className="sr-only">AI MARKETING</span>
           </div>
         </div>
         <div className="global-header-meta">
