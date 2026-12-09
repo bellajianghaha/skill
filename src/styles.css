@@ -439,3 +439,5 @@ tbody tr:hover td { background: #f8fbff; }
   .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-footer { flex-direction: column; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
