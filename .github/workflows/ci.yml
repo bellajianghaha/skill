@@ -5,6 +5,7 @@ on:
     branches:
       - feat/inbike-foundation
       - feat/inbike-marketing-workspace
+      - feat/inbike-apple-ui
   pull_request:
     branches:
       - main
